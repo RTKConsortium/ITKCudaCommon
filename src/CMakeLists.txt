@@ -9,6 +9,7 @@ set(
   CudaCommon_Kernels
   itkCudaUnaryImageOperators.cu
   itkCudaBinaryImageOperators.cu
+  itkCudaTextureManager.cu
 )
 
 itk_module_add_library(CudaCommon ${CudaCommon_SRCS} ${CudaCommon_Kernels})
