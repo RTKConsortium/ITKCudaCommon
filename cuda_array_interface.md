@@ -26,5 +26,5 @@ Creates a zero-copy view of the `CudaImage` as a CuPy array or PyTorch tensor.
 
 - [Torch: `itkCudaArrayInterfaceTorchExample.py`](https://raw.githubusercontent.com/RTKConsortium/ITKCudaCommon/refs/heads/main/examples/itkCudaArrayInterfaceTorchExample.py)
 
-```{literalinclude} examples/itkCudaArrayInterfaceCupyExample.py
+```{literalinclude} examples/itkCudaArrayInterfaceTorchExample.py
 ```
