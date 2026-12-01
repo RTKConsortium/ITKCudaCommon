@@ -134,7 +134,7 @@ CudaTextureManager::Allocate(const Size<3> & size, unsigned int components, int 
 }
 
 void
-CudaTextureManager::Upload(const Size<3> & size, const float * input, unsigned int components)
+CudaTextureManager::Upload(const Size<3> & size, const float * input, unsigned int components, cudaStream_t stream)
 {
   const auto numberOfPixels = size.CalculateProductOfElements();
   if (numberOfPixels == 0)
@@ -157,7 +157,7 @@ CudaTextureManager::Upload(const Size<3> & size, const float * input, unsigned i
       size[0] != m_Size[0] || size[1] != m_Size[1] || !layersFit)
     this->Allocate(size, components, device);
 
-  // Grid capped so that the launch is valid on every device.
+  // Gathers and copies are ordered on the stream, so the scratch buffer can be reused.
   constexpr unsigned int threadsPerBlock = 256;
   const auto             blocks =
     static_cast<unsigned int>(std::min<itk::SizeValueType>((numberOfPixels - 1) / threadsPerBlock + 1, 65535));
@@ -167,7 +167,8 @@ CudaTextureManager::Upload(const Size<3> & size, const float * input, unsigned i
     if (components > 1)
     {
       // Much faster than a strided cudaMemcpy2D of 4-byte rows.
-      GatherComponent<<<blocks, threadsPerBlock>>>(input + component, components, numberOfPixels, m_ComponentBuffer);
+      GatherComponent<<<blocks, threadsPerBlock, 0, stream>>>(
+        input + component, components, numberOfPixels, m_ComponentBuffer);
       CUDA_CHECK(cudaGetLastError());
       source = m_ComponentBuffer;
     }
@@ -176,7 +177,7 @@ CudaTextureManager::Upload(const Size<3> & size, const float * input, unsigned i
     copy.dstArray = m_Textures[component].array;
     copy.extent = make_cudaExtent(size[0], size[1], size[2]);
     copy.kind = cudaMemcpyDeviceToDevice;
-    CUDA_CHECK(cudaMemcpy3D(&copy));
+    CUDA_CHECK(cudaMemcpy3DAsync(&copy, stream));
   }
 }
 

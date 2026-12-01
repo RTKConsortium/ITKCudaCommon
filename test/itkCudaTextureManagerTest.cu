@@ -73,28 +73,46 @@ SampleTexture(Manager::TextureHandles<MaxComponents> handles,
                     : tex3D<float>(handles[component], position.x, position.y, position.z);
 }
 
+__global__ void
+Delay(long long cycles)
+{
+  const long long start = clock64();
+  while (clock64() - start < cycles)
+  {
+  }
+}
+
 float
-Sample(const Manager * manager, float3 position, unsigned int component = 0)
+Sample(const Manager * manager, float3 position, unsigned int component = 0, cudaStream_t stream = nullptr)
 {
   DeviceVector result(1);
-  SampleTexture<<<1, 1>>>(manager->GetTextures<MaxComponents>(),
-                          component,
-                          IsLayered(manager),
-                          position,
-                          thrust::raw_pointer_cast(result.data()));
+  SampleTexture<<<1, 1, 0, stream>>>(manager->GetTextures<MaxComponents>(),
+                                     component,
+                                     IsLayered(manager),
+                                     position,
+                                     thrust::raw_pointer_cast(result.data()));
   itk::CudaCheckError(cudaGetLastError());
+  itk::CudaCheckError(cudaStreamSynchronize(stream));
   return result[0];
 }
 
-// Upload distinct values and read each texel center back.
+// Upload distinct values on the stream and read each texel center back.
 bool
-CheckUpload(Manager * manager, const Extent & size, unsigned int components, float base)
+CheckUpload(Manager * manager, const Extent & size, unsigned int components, float base, cudaStream_t stream = nullptr)
 {
   const auto         count = size.CalculateProductOfElements();
   std::vector<float> pixels(count * components);
   std::iota(pixels.begin(), pixels.end(), base);
-  const DeviceVector input(pixels);
-  manager->Upload(size, Data(input), components);
+  DeviceVector input(pixels.size());
+  // Delay the input so that work wrongly on the default stream reads it too early.
+  if (stream != nullptr)
+    Delay<<<1, 1, 0, stream>>>(100'000'000);
+  itk::CudaCheckError(cudaMemcpyAsync(thrust::raw_pointer_cast(input.data()),
+                                      pixels.data(),
+                                      pixels.size() * sizeof(float),
+                                      cudaMemcpyHostToDevice,
+                                      stream));
+  manager->Upload(size, Data(input), components, stream);
 
   const float zCenter = IsLayered(manager) ? 0.f : 0.5f;
   for (itk::SizeValueType i = 0; i < count; ++i)
@@ -103,7 +121,7 @@ CheckUpload(Manager * manager, const Extent & size, unsigned int components, flo
       make_float3(i % size[0] + 0.5f, i / size[0] % size[1] + 0.5f, i / (size[0] * size[1]) + zCenter);
     for (unsigned int component = 0; component < components; ++component)
     {
-      const float value = Sample(manager, center, component);
+      const float value = Sample(manager, center, component, stream);
       if (value != pixels[i * components + component])
       {
         std::cerr << "Component " << component << " of pixel " << i << " is " << value << " instead of "
@@ -250,6 +268,19 @@ CheckSettings()
   std::cout << *manager;
   return EXIT_SUCCESS;
 }
+
+// Uploads and sampling on a non-blocking stream.
+int
+CheckStreams()
+{
+  cudaStream_t stream;
+  itk::CudaCheckError(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
+  auto manager = MakeManager(cudaTextureType2DLayered);
+  for (const float base : { 0.f, 100.f })
+    ITK_TEST_EXPECT_TRUE(CheckUpload(manager, Box, 3, base, stream));
+  itk::CudaCheckError(cudaStreamDestroy(stream));
+  return EXIT_SUCCESS;
+}
 } // namespace
 
 int
@@ -259,6 +290,7 @@ itkCudaTextureManagerTest(int, char *[])
   ITK_TEST_EXPECT_TRUE(CheckComponents() == EXIT_SUCCESS);
   ITK_TEST_EXPECT_TRUE(CheckSampling() == EXIT_SUCCESS);
   ITK_TEST_EXPECT_TRUE(CheckSettings() == EXIT_SUCCESS);
+  ITK_TEST_EXPECT_TRUE(CheckStreams() == EXIT_SUCCESS);
 
   std::cout << "CUDA texture manager tests passed." << std::endl;
   return EXIT_SUCCESS;

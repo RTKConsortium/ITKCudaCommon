@@ -43,8 +43,8 @@ namespace itk
  * extent and component count; a layered texture also keeps it for fewer layers, whose
  * extra layers must not be sampled. Settings take effect at the next upload.
  *
- * Uploads use the default stream of the current device, so they are ordered with the
- * kernels launched on it. Reallocation and destruction synchronize the device.
+ * Uploads run on the given stream: the caller orders input writes before, and sampling
+ * after, an upload. Reallocation and destruction synchronize the device.
  *
  * \ingroup CudaCommon
  */
@@ -95,9 +95,10 @@ public:
   /** Copy the pixels into the textures, reallocating them if needed.
    * \param size Width, height, and depth or layer count.
    * \param input Device pointer to the pixels, x fastest, components interleaved.
-   * \param components Number of floats per pixel. */
+   * \param components Number of floats per pixel.
+   * \param stream CUDA stream of the copies. */
   CudaCommon_EXPORT void
-  Upload(const Size<3> & size, const float * input, unsigned int components = 1);
+  Upload(const Size<3> & size, const float * input, unsigned int components = 1, cudaStream_t stream = nullptr);
 
   /** Handle of a component, valid until the textures are reallocated or released. */
   CudaCommon_EXPORT cudaTextureObject_t
