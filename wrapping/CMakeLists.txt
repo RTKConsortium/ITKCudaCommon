@@ -23,6 +23,7 @@ set(
   itkSinImageFilterCudaCommon
   itkSqrtImageFilterCudaCommon
   itkThresholdImageFilterCudaCommon
+  itkExtractImageFilterCudaCommon
   itkAddImageFilterCudaCommon
   itkSubtractImageFilterCudaCommon
   itkMultiplyImageFilterCudaCommon
@@ -60,6 +61,7 @@ set(
   itkCudaSinImageFilter
   itkCudaSqrtImageFilter
   itkCudaThresholdImageFilter
+  itkCudaExtractImageFilter
   itkCudaAddImageFilter
   itkCudaSubtractImageFilter
   itkCudaMultiplyImageFilter
