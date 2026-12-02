@@ -22,6 +22,8 @@ set(
   itkCudaDataManagerReleaseFreeTest.cxx
   itkCudaImageRegionGraftTest.cxx
   itkCudaDeviceSelectionTest.cxx
+  itkCudaImageAlgorithmTest.cxx
+  itkCudaExtractImageFilterTest.cxx
 )
 
 createtestdriver(CudaCommon "${CudaCommon-Test_LIBRARIES}" "${CudaCommonTests}")
@@ -80,11 +82,24 @@ itk_add_test(NAME itkCudaDeviceSelectionTest
   itkCudaDeviceSelectionTest
 )
 
+itk_add_test(NAME itkCudaImageAlgorithmTest
+  COMMAND CudaCommonTestDriver
+  itkCudaImageAlgorithmTest
+)
+
+itk_add_test(NAME itkCudaExtractImageFilterTest
+  COMMAND CudaCommonTestDriver
+  itkCudaExtractImageFilterTest
+)
+
 if(ITK_WRAP_PYTHON)
   itk_python_add_test(NAME itkCudaImageFromImagePythonTest
     COMMAND itkCudaImageFromImageTest.py
   )
   itk_python_add_test(NAME itkCudaImageOperatorsPythonTest
     COMMAND itkCudaImageOperatorsTest.py
+  )
+  itk_python_add_test(NAME itkCudaExtractImageFilterPythonTest
+    COMMAND itkCudaExtractImageFilterTest.py
   )
 endif()
