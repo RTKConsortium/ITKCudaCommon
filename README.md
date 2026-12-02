@@ -69,7 +69,9 @@ CudaCommon includes CUDA implementations of common ITK unary and binary image op
 
 These operators were added to perform pixel-wise calculations directly on the GPU within an ITK pipeline. They allow pipelines using `itk::CudaImage` to keep image data on the GPU between operations, avoiding transfers to and from CPU memory just to apply these calculations.
 
-GPU region copy
----------------
+GPU region copy and extraction
+------------------------------
 
 `itk::CudaImageAlgorithm::Copy` is the GPU counterpart of `itk::ImageAlgorithm::Copy`: it copies a region of an `itk::CudaImage` into a region of the same size of another one, without transfers to the CPU. It follows the chunks of contiguous memory of `itk::ImageAlgorithm::Copy`, but one CUDA memory copy covers up to three dimensions, so a sub-volume takes a single copy wherever it sits in its buffered region.
+
+`itk::CudaExtractImageFilter` is the CUDA version of `itk::ExtractImageFilter` for an output of the same image type as the input, which keeps its output geometry and uses this copy on the GPU. For example, it extracts a subset of projections, or one projection, from a stack of projections already on the GPU. To collapse dimensions, such as extracting a 2D slice of a volume, use `itk::ExtractImageFilter`.
