@@ -124,6 +124,13 @@ if(NOT ITK_SOURCE_DIR)
     )
   endif()
   include(ITKModuleExternal)
+
+  # Exclude test code from coverage results, as ITK does for its own modules
+  configure_file(
+    ${CudaCommon_SOURCE_DIR}/cmake/CTestCustom.cmake
+    ${CMAKE_BINARY_DIR}/CTestCustom.cmake
+    COPYONLY
+  )
 else()
   set(ITK_DIR ${CMAKE_BINARY_DIR})
   itk_module_impl()
