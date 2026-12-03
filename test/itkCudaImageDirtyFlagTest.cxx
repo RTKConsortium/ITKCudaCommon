@@ -38,6 +38,9 @@ itkCudaImageDirtyFlagTest(int, char *[])
   image->UpdateBuffers();
 
   const auto mgr = image->GetCudaDataManager();
+  ITK_TEST_EXPECT_TRUE(mgr.GetPointer() == image->GetDataManager());
+  ITK_TEST_EXPECT_TRUE(image->GetDataManager()->GetGPUBufferedRegionIndex() != nullptr);
+  ITK_TEST_EXPECT_TRUE(image->GetDataManager()->GetGPUBufferedRegionSize() != nullptr);
   ITK_TEST_EXPECT_TRUE(!mgr->IsCPUBufferDirty());
   ITK_TEST_EXPECT_TRUE(!mgr->IsGPUBufferDirty());
 
