@@ -117,7 +117,7 @@ CheckUnaryOperator(float inputOffset = 0.0f, float inputScale = 0.25f)
   auto filter = TCudaFilter::New();
   filter->SetInput(input);
   filter->InPlaceOff();
-  filter->GPUEnabledOn();
+  ITK_TEST_SET_GET_BOOLEAN(filter, GPUEnabled, true);
   ITK_TRY_EXPECT_NO_EXCEPTION(filter->Update());
   ITK_TEST_EXPECT_EQUAL(filter->GetOutput()->GetBufferedRegion(), region);
 
@@ -167,7 +167,7 @@ CheckThresholdOperator(typename TImage::PixelType lower,
   filter->SetLower(lower);
   filter->SetUpper(upper);
   filter->SetOutsideValue(outsideValue);
-  filter->GPUEnabledOn();
+  ITK_TEST_SET_GET_BOOLEAN(filter, GPUEnabled, true);
   ITK_TRY_EXPECT_NO_EXCEPTION(filter->Update());
 
   std::cout << "Checking " << filter->GetNameOfClass() << " against " << reference->GetNameOfClass() << std::endl;
@@ -206,7 +206,7 @@ CheckConstrainedValueBoundaries(
   filter->SetInput1(input);
   filter->SetInput2(second);
   filter->InPlaceOff();
-  filter->GPUEnabledOn();
+  ITK_TEST_SET_GET_BOOLEAN(filter, GPUEnabled, true);
   ITK_TRY_EXPECT_NO_EXCEPTION(filter->Update());
 
   return CheckImageQuality<Image>(filter->GetOutput(), reference->GetOutput());
@@ -258,7 +258,7 @@ CheckBinaryOperator(unsigned int constantInput, TConfigure configure)
 
   auto filter = TCudaFilter::New();
   setInputs(filter);
-  filter->GPUEnabledOn();
+  ITK_TEST_SET_GET_BOOLEAN(filter, GPUEnabled, true);
   ITK_TRY_EXPECT_NO_EXCEPTION(filter->Update());
   std::cout << "Checking " << filter->GetNameOfClass() << " against " << reference->GetNameOfClass() << std::endl;
   return CheckImageQuality<Image>(filter->GetOutput(), reference->GetOutput());

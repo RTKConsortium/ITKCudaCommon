@@ -17,6 +17,7 @@
  *=========================================================================*/
 
 #include "itkCudaDataManager.h"
+#include "itkTestingMacros.h"
 #include <iostream>
 
 int
@@ -37,7 +38,7 @@ itkCudaDataManagerReleaseFreeTest(int, char *[])
 
   // SetGPUBufferDirty does not free when release is false
   auto mgr2 = itk::CudaDataManager::New();
-  mgr2->SetReleaseDirtyGPUBuffer(false);
+  ITK_TEST_SET_GET_BOOLEAN(mgr2, ReleaseDirtyGPUBuffer, false);
   mgr2->SetBufferSize(BUFFER_SIZE);
   mgr2->Allocate();
   size_t before = mgr2->GetGPUBufferSize();
