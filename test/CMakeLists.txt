@@ -22,9 +22,17 @@ set(
   itkCudaDataManagerReleaseFreeTest.cxx
   itkCudaImageRegionGraftTest.cxx
   itkCudaDeviceSelectionTest.cxx
+  itkCudaTextureManagerTest.cu
 )
 
 createtestdriver(CudaCommon "${CudaCommon-Test_LIBRARIES}" "${CudaCommonTests}")
+set_property(
+  TARGET
+    CudaCommonTestDriver
+  PROPERTY
+    CUDA_STANDARD
+      ${CMAKE_CXX_STANDARD}
+)
 
 itk_add_test(NAME itkCudaImageOperatorsTest
   COMMAND CudaCommonTestDriver
@@ -78,6 +86,11 @@ itk_add_test(NAME itkCudaImageRegionGraftTest
 itk_add_test(NAME itkCudaDeviceSelectionTest
   COMMAND CudaCommonTestDriver
   itkCudaDeviceSelectionTest
+)
+
+itk_add_test(NAME itkCudaTextureManagerTest
+  COMMAND CudaCommonTestDriver
+  itkCudaTextureManagerTest
 )
 
 if(ITK_WRAP_PYTHON)

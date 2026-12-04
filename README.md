@@ -68,3 +68,12 @@ CUDA image operators
 CudaCommon includes CUDA implementations of common ITK unary and binary image operators.
 
 These operators were added to perform pixel-wise calculations directly on the GPU within an ITK pipeline. They allow pipelines using `itk::CudaImage` to keep image data on the GPU between operations, avoiding transfers to and from CPU memory just to apply these calculations.
+
+CUDA textures
+-------------
+
+`itk::CudaTextureManager` copies `float` pixels from a GPU buffer into CUDA texture storage so kernels can sample them at fractional coordinates. Each component of a vector image gets its own texture. A texture handle refers to the stored data and the settings used to read it; it stays the same when an upload refreshes the pixels. A kernel receives the handle of one component, or the handles of all components in a small structure passed by value.
+
+The manager supports 3D volumes and stacks of independent 2D images. Linear filtering blends neighbors along all three axes in a volume, but only within the selected layer of a stack. A CT backprojector can therefore interpolate between detector pixels without mixing projections acquired at different angles. Nearest-neighbor filtering is also available. At the boundary, the texture can extend the edge value or use zero outside the image.
+
+Compatible uploads reuse the GPU allocation and only copy the fresh pixels. A stack of images also keeps its allocation when fewer images are uploaded, such as the shorter last slab of a series of projections. The settings take CUDA's own values: the texture type (`cudaTextureType3D` or `cudaTextureType2DLayered`), the address mode (`cudaAddressModeBorder` or `cudaAddressModeClamp`) and the filter mode (`cudaFilterModeLinear` or `cudaFilterModePoint`). A changed setting, for example `projections->SetTextureType(cudaTextureType2DLayered)` on a manager created with `itk::CudaTextureManager::New()`, takes effect at the next upload, which allocates new textures. Uploads accept a CUDA stream, so that copying the next data into one manager can overlap with kernels sampling another.
