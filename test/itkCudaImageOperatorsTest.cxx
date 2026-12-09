@@ -163,6 +163,8 @@ CheckThresholdOperator(typename TImage::PixelType lower,
   ITK_TRY_EXPECT_NO_EXCEPTION(reference->Update());
 
   auto filter = itk::CudaThresholdImageFilter<TImage>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(filter, CudaThresholdImageFilter, CudaUnaryImageToImageFilter);
+
   filter->SetInput(input);
   filter->SetLower(lower);
   filter->SetUpper(upper);
@@ -349,6 +351,8 @@ itkCudaImageOperatorsTest(int, char *[])
     }
 
     auto filter = itk::CudaDivideOrZeroOutImageFilter<IntegerImage>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(filter, CudaDivideOrZeroOutImageFilter, CudaBinaryImageToImageFilter);
+
     ITK_TEST_EXPECT_EQUAL(filter->GetThreshold(), 1);
     filter->SetInput1(numerator);
     filter->SetInput2(denominator);
@@ -484,6 +488,8 @@ itkCudaImageOperatorsTest(int, char *[])
     auto second = makeImage(3.0f);
 
     auto binary = itk::CudaAddImageFilter<Image>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(binary, CudaAddImageFilter, CudaBinaryImageToImageFilter);
+
     binary->SetInput1(first);
     binary->SetInput2(second);
     binary->SetInPlace(inPlace);
@@ -498,6 +504,8 @@ itkCudaImageOperatorsTest(int, char *[])
 
     auto input = makeImage(3.0f);
     auto unary = itk::CudaSquareImageFilter<Image>::New();
+    ITK_EXERCISE_BASIC_OBJECT_METHODS(unary, CudaSquareImageFilter, CudaUnaryImageToImageFilter);
+
     unary->SetInput(input);
     unary->SetInPlace(inPlace);
     ITK_TRY_EXPECT_NO_EXCEPTION(unary->Update());

@@ -32,6 +32,8 @@ itkCudaImageDirtyFlagTest(int, char *[])
   const auto region = itk::ImageRegion<2>(itk::MakeSize(4, 4));
 
   auto image = ImageType::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(image, CudaImage, Image);
+
   image->SetRegions(region);
   image->Allocate();
   image->FillBuffer(1.0f);
@@ -39,6 +41,8 @@ itkCudaImageDirtyFlagTest(int, char *[])
 
   const auto mgr = image->GetCudaDataManager();
   ITK_TEST_EXPECT_TRUE(mgr.GetPointer() == image->GetDataManager());
+  auto * imageDataManager = image->GetDataManager();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(imageDataManager, CudaImageDataManager, CudaDataManager);
   ITK_TEST_EXPECT_TRUE(image->GetDataManager()->GetGPUBufferedRegionIndex() != nullptr);
   ITK_TEST_EXPECT_TRUE(image->GetDataManager()->GetGPUBufferedRegionSize() != nullptr);
   ITK_TEST_EXPECT_TRUE(!mgr->IsCPUBufferDirty());

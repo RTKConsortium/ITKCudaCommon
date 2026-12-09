@@ -17,6 +17,7 @@
  *=========================================================================*/
 
 #include "itkCudaImageToImageFilter.h"
+#include "itkTestingMacros.h"
 #include "itkCudaImage.h"
 #include "itkImage.h"
 #include <cstdlib>
@@ -30,6 +31,7 @@ itkCudaImageToImageFilterTest(int, char *[])
   using GPUImageType = itk::CudaImage<float, 2>;
 
   auto filter = itk::CudaImageToImageFilter<GPUImageType, CPUImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(filter, CudaImageToImageFilter, ImageToImageFilter);
 
   // Create a GPU image
   auto gpuImage = GPUImageType::New();
