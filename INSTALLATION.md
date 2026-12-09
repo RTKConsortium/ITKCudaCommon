@@ -34,7 +34,7 @@ The packages folder holds compiled extensions for a specific Python ABI/platform
 CudaCommon is built in the `Release` configuration. Set `CMAKE_BUILD_TYPE` (e.g. `CMAKE_BUILD_TYPE=Debug`) to match another configuration of ITK.
 
 ## Python pre-compiled binaries
-We only provide pre-compiled binaries for the Python package which depends on ITK. They require an installed version of CUDA compatible with the package. CudaCommon is available on PyPI as one package per CUDA version, `itk-cudacommon-cuda<version>`: CUDA 11.8 and 12.4 for Linux, CUDA 12.8 and 13.0 for Linux and Windows. For example, for CUDA 12.8:
+We only provide pre-compiled binaries for the Python package which depends on ITK. They require an installed version of CUDA compatible with the package. CudaCommon is available on PyPI as one package per CUDA version, `itk-cudacommon-cuda<version>`: CUDA 12.4 for Linux, CUDA 12.8 and 13.0 for Linux and Windows. For example, for CUDA 12.8:
 ```
 python -m pip install --upgrade pip
 python -m pip install itk-cudacommon-cuda128
@@ -52,7 +52,7 @@ To run CudaCommon Python tests with pytest, install the test dependencies from t
 python -m pip install --group test-cuda12 itk-cudacommon-cuda128
 ```
 
-This installs pytest, torch and cupy, which the Python tests need. Use the group matching the major CUDA version of your package (`test-cuda11`, `test-cuda12` or `test-cuda13`) so that the CuPy build relies on the same CUDA runtime.
+This installs pytest, torch and cupy, which the Python tests need. Use the group matching the major CUDA version of your package (`test-cuda12` or `test-cuda13`) so that the CuPy build relies on the same CUDA runtime.
 
 After installing, run the tests with:
 ```
