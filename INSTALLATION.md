@@ -23,7 +23,7 @@ For CudaCommon developers, it may be useful to compile CudaCommon independently 
 
 The recommended way is to create a self-contained *Python packages folder* holding ITK's compiled Python extensions and install ITK's Python package into it, built with `-DITK_WRAP_PYTHON=ON -DPY_SITE_PACKAGES_PATH=/path/to/python_packages_folder` and installed with `cmake --install <itk-build-dir> --component RuntimeLibraries`. The extensions are built for a specific Python ABI and platform, so the folder is portable across environments that support that ABI/platform; using a different Python version or OS requires rebuilding ITK (and CudaCommon).
 
-[utilities/cudacommon_install_python_packages.sh](https://github.com/RTKConsortium/ITKCudaCommon/blob/main/utilities/cudacommon_install_python_packages.sh) automates the CudaCommon side: it configures, builds and installs CudaCommon into the same folder with CMake (`-DPY_SITE_PACKAGES_PATH=$DEST_DIR`, `cmake --install --component RuntimeLibraries`), makes the folder importable with a `.pth` file, and symlinks CudaCommon's Python modules to the source tree so their edits are taken into account without reinstalling. Run it with `DEST_DIR` set to the same folder given by `-DPY_SITE_PACKAGES_PATH` above:
+[utilities/cudacommon_install_python_packages.sh](https://github.com/RTKConsortium/ITKCudaCommon/blob/main/utilities/cudacommon_install_python_packages.sh) automates the CudaCommon side: it configures, builds and installs CudaCommon into the same folder with CMake (`-DPY_SITE_PACKAGES_PATH=$DEST_DIR`, `cmake --install --component RuntimeLibraries`), makes the folder importable with a `.pth` file, and symlinks CudaCommon's Python modules to the source tree so their edits are taken into account without reinstalling. It also installs [cuda-pathfinder](https://pypi.org/project/cuda-pathfinder/) with pip, which the wrapping uses to load the CUDA runtime. Run it with `DEST_DIR` set to the same folder given by `-DPY_SITE_PACKAGES_PATH` above:
 
 ```
 ITK_DIR=<itk-build-dir> DEST_DIR=/path/to/python_packages_folder utilities/cudacommon_install_python_packages.sh
@@ -34,7 +34,7 @@ The packages folder holds compiled extensions for a specific Python ABI/platform
 CudaCommon is built in the `Release` configuration. Set `CMAKE_BUILD_TYPE` (e.g. `CMAKE_BUILD_TYPE=Debug`) to match another configuration of ITK.
 
 ## Python pre-compiled binaries
-We only provide pre-compiled binaries for the Python package which depends on ITK. They require an installed version of CUDA compatible with the package. CudaCommon is available on PyPI as one package per CUDA version, `itk-cudacommon-cuda<version>`: CUDA 12.4 for Linux, CUDA 12.8 and 13.0 for Linux and Windows. For example, for CUDA 12.8:
+We only provide pre-compiled binaries for the Python package which depends on ITK. They require an NVIDIA driver supporting their CUDA version and the CUDA runtime of that version, either from a CUDA installation or from NVIDIA's Python packages, which the `cuda` extra installs, e.g. `python -m pip install "itk-cudacommon-cuda128[cuda]"`. CudaCommon is available on PyPI as one package per CUDA version, `itk-cudacommon-cuda<version>`: CUDA 12.4 for Linux, CUDA 12.8 and 13.0 for Linux and Windows. For example, for CUDA 12.8:
 ```
 python -m pip install --upgrade pip
 python -m pip install itk-cudacommon-cuda128

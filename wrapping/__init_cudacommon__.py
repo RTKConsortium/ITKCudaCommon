@@ -1,8 +1,21 @@
+import contextlib
 import sys
 import importlib
 
+from cuda.pathfinder import DynamicLibNotFoundError, load_nvidia_dynamic_lib
 
 itk_module = sys.modules["itk"]
+
+# Load the CUDA runtime before the wrapped libraries that need it, from the
+# first of:
+# 1. a copy already loaded in the process,
+# 2. NVIDIA's Python packages (cuda extra), then conda,
+# 3. the system search path (LD_LIBRARY_PATH and ldconfig, or PATH),
+# 4. CUDA_HOME or CUDA_PATH.
+# If it is not found, the system loader searches for it when the wrapped
+# libraries are loaded.
+with contextlib.suppress(DynamicLibNotFoundError):
+    load_nvidia_dynamic_lib("cudart")
 
 # Load the CMake-generated version and assign it to
 # `itk.CudaCommon.__version__`.
