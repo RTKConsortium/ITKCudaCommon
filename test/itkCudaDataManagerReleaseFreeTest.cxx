@@ -27,6 +27,8 @@ itkCudaDataManagerReleaseFreeTest(int, char *[])
 
   // SetGPUBufferDirty frees GPU memory when release is true (default)
   auto mgr = itk::CudaDataManager::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(mgr, CudaDataManager, Object);
+
   mgr->SetBufferSize(BUFFER_SIZE);
   mgr->Allocate();
   mgr->SetGPUBufferDirty();

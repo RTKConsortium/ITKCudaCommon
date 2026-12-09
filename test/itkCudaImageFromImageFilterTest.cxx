@@ -19,6 +19,7 @@
 #include "itkCudaImageFromImageFilter.h"
 #include "itkCudaImage.h"
 #include "itkImageRegionIterator.h"
+#include "itkTestingMacros.h"
 #include <iostream>
 #include <cstring>
 
@@ -36,6 +37,8 @@ itkCudaImageFromImageFilterTest(int, char *[])
   input->Allocate();
   input->FillBuffer(1.0f);
   auto filter = itk::CudaImageFromImageFilter<InputImageType>::New();
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(filter, CudaImageFromImageFilter, ImageToImageFilter);
+
   filter->SetInput(input);
 
   // Prepare a smaller output requested region (simulate downstream streaming request)
