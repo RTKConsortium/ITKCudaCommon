@@ -46,18 +46,31 @@ MakeImage(const itk::ImageRegion<VDimension> & buffered, float base)
 }
 
 // Copy on the GPU and with itk::ImageAlgorithm::Copy() on the CPU, and compare the whole
-// output buffers, so that pixels written outside the output region are detected too.
+// output buffers, so that pixels written outside the output region are detected too. The input
+// is only up to date on the CPU, or on the GPU as the output of a CUDA filter.
 template <unsigned int VDimension>
 bool
 CheckCopy(const itk::ImageRegion<VDimension> & inBuffered,
           const itk::ImageRegion<VDimension> & inRegion,
           const itk::ImageRegion<VDimension> & outBuffered,
-          const itk::ImageRegion<VDimension> & outRegion)
+          const itk::ImageRegion<VDimension> & outRegion,
+          bool                                 inputOnGPU = false)
 {
   const auto input = MakeImage(inBuffered, 0.f);
+  if (inputOnGPU)
+    input->GetCudaDataManager()->GetGPUBufferPointer();
   const auto output = MakeImage(outBuffered, -1000.f);
   const auto expected = MakeImage(outBuffered, -1000.f);
   itk::CudaImageAlgorithm::Copy(input.GetPointer(), output.GetPointer(), inRegion, outRegion);
+
+  // The input is copied from where it is up to date, without transferring it. Checked before
+  // the copy on the CPU below, which downloads an input up to date on the GPU.
+  const auto manager = input->GetCudaDataManager();
+  if (inputOnGPU ? !manager->IsCPUBufferDirty() : !manager->IsGPUBufferDirty())
+  {
+    std::cerr << "The input was transferred." << std::endl;
+    return false;
+  }
   itk::ImageAlgorithm::Copy(input.GetPointer(), expected.GetPointer(), inRegion, outRegion);
 
   using OutputImageType = itk::CudaImage<float, VDimension>;
@@ -93,9 +106,15 @@ itkCudaImageAlgorithmTest(int, char *[])
                                  MakeRegion(Index3{ { 3, 2, 4 } }, Size3{ { 4, 3, 2 } }),
                                  outBuffered,
                                  MakeRegion(Index3{ { 0, 1, 2 } }, Size3{ { 4, 3, 2 } })));
+  ITK_TEST_EXPECT_TRUE(CheckCopy(inBuffered,
+                                 MakeRegion(Index3{ { 3, 2, 4 } }, Size3{ { 4, 3, 2 } }),
+                                 outBuffered,
+                                 MakeRegion(Index3{ { 0, 1, 2 } }, Size3{ { 4, 3, 2 } }),
+                                 true));
 
   // A whole buffer, which is a single chunk, and full rows, whose chunks span two dimensions.
   ITK_TEST_EXPECT_TRUE(CheckCopy(inBuffered, inBuffered, inBuffered, inBuffered));
+  ITK_TEST_EXPECT_TRUE(CheckCopy(inBuffered, inBuffered, inBuffered, inBuffered, true));
   ITK_TEST_EXPECT_TRUE(CheckCopy(inBuffered,
                                  MakeRegion(Index3{ { 2, 2, 4 } }, Size3{ { 7, 2, 3 } }),
                                  MakeRegion(Index3{ { 0, 0, 0 } }, Size3{ { 7, 4, 3 } }),

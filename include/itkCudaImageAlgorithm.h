@@ -41,6 +41,10 @@ struct CudaImageAlgorithm
    * cudaMemcpy3D() copies up to three dimensions of the region, so that a region of up to three
    * dimensions takes a single copy. The copies are enqueued on the default stream of the current
    * device.
+   *
+   * An input that is up to date only on the CPU, e.g., read from a file, is copied from its CPU
+   * buffer: only the region is transferred to the GPU, not the whole input. This transfer blocks
+   * the host, and the input stays out of date on the GPU, so each copy transfers the region again.
    */
   template <typename TPixel, unsigned int VImageDimension>
   static void
@@ -60,7 +64,12 @@ struct CudaImageAlgorithm
     if (!inImage->GetBufferedRegion().IsInside(inRegion) || !outImage->GetBufferedRegion().IsInside(outRegion))
       itkGenericExceptionMacro("The regions of a CUDA copy must be inside the buffered regions");
 
-    const auto * in = static_cast<const TPixel *>(inImage->GetCudaDataManager()->GetConstGPUBufferPointer());
+    // A dirty GPU buffer means that the CPU buffer holds the up-to-date pixels.
+    const bool           fromCPU = inImage->GetCudaDataManager()->IsGPUBufferDirty();
+    const cudaMemcpyKind kind = fromCPU ? cudaMemcpyHostToDevice : cudaMemcpyDeviceToDevice;
+
+    const auto * in = fromCPU ? inImage->GetBufferPointer()
+                              : static_cast<const TPixel *>(inImage->GetCudaDataManager()->GetConstGPUBufferPointer());
     auto *       out = static_cast<TPixel *>(outImage->GetCudaDataManager()->GetGPUBufferPointer());
 
     const RegionType & inBufferedRegion = inImage->GetBufferedRegion();
@@ -87,7 +96,7 @@ struct CudaImageAlgorithm
       CUDA_CHECK(cudaMemcpy(out + outImage->ComputeOffset(outRegion.GetIndex()),
                             in + inImage->ComputeOffset(inRegion.GetIndex()),
                             numberOfPixel * sizeof(TPixel),
-                            cudaMemcpyDeviceToDevice));
+                            kind));
       return;
     }
 
@@ -103,7 +112,7 @@ struct CudaImageAlgorithm
     const size_t      inPitch = inImage->GetOffsetTable()[d1] * sizeof(TPixel);
     const size_t      outPitch = outImage->GetOffsetTable()[d1] * sizeof(TPixel);
     cudaMemcpy3DParms copy{};
-    copy.kind = cudaMemcpyDeviceToDevice;
+    copy.kind = kind;
     copy.extent = make_cudaExtent(numberOfPixel * sizeof(TPixel), chunksAlongD1, chunksAlongD2);
     copy.srcPtr = make_cudaPitchedPtr(nullptr, inPitch, inPitch, inBufferedRegion.GetSize(d1));
     copy.dstPtr = make_cudaPitchedPtr(nullptr, outPitch, outPitch, outBufferedRegion.GetSize(d1));

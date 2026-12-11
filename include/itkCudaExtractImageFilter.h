@@ -31,8 +31,9 @@ namespace itk
  * The input and the output have the same CUDA image type, so no dimension is collapsed; use
  * itk::ExtractImageFilter to collapse dimensions. The output geometry is the one of
  * itk::ExtractImageFilter. On the GPU, the pixels of the output requested region are copied
- * with CudaImageAlgorithm::Copy(). Running in place, where nothing is copied, and CPU
- * execution use itk::ExtractImageFilter.
+ * with CudaImageAlgorithm::Copy(), which transfers only these pixels from an input that is up
+ * to date only on the CPU. Running in place, where nothing is copied, and CPU execution use
+ * itk::ExtractImageFilter.
  *
  * \ingroup ITKCudaCommon
  */
