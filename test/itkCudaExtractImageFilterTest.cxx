@@ -83,6 +83,13 @@ CheckExtraction(const itk::ImageRegion<3> & extraction, bool gpu, const itk::Ima
       extract->GetOutput()->SetRequestedRegion(*requested);
     extract->Update();
   }
+
+  // The input is only up to date on the CPU: only the extracted pixels are uploaded.
+  if (!volume->GetCudaDataManager()->IsGPUBufferDirty())
+  {
+    std::cerr << "The input was uploaded." << std::endl;
+    return false;
+  }
   return SameImages(filter->GetOutput(), reference->GetOutput());
 }
 } // namespace
