@@ -212,6 +212,4 @@ CudaMaskNegatedImage(itk::SizeValueType numberOfPixels,
 
 } // namespace itk
 
-#include "itkCudaBinaryImageOperators.hcu"
-
 #endif
