@@ -274,25 +274,29 @@ jobs:
         fi
         trap 'deactivate; rm -rf .test-venv' EXIT
 
-        # Use the CUDA libraries of the ctk extras of the wheel and of CuPy instead
-        # of the runner's CUDA. pip's cache keeps them on the self-hosted runners,
-        # so they are downloaded once and then only installed.
+        # Use the CUDA libraries of NVIDIA's Python packages instead of the runner's
+        # CUDA. pip's cache keeps them on the self-hosted runners, so they are
+        # downloaded once and then only installed.
         echo "Installing wheel: ${wheel}[ctk]"
         python -m pip install --upgrade pip
 
-        # torch on PyPI is CPU-only on Windows, install a CUDA build first
-        if [[ "${{ matrix.os }}" == "windows" ]]; then
-          python -m pip install torch --index-url "https://download.pytorch.org/whl/cu${CUDA_VERSION}"
-        fi
+        # Install torch from PyTorch's index for the wheel's CUDA version: on PyPI,
+        # torch is CPU-only on Windows and built for a single CUDA version on Linux.
+        python -m pip install torch --index-url "https://download.pytorch.org/whl/cu${CUDA_VERSION}"
 
-        # Install the CuPy build matching the CUDA toolkit selected above
-        python -m pip install --group "test-cuda${CUDA_VERSION_MAJOR}" "${wheel}[ctk]"
+        # Install the CuPy build matching the CUDA toolkit selected above, and the
+        # NVRTC it compiles its kernels with, restricted by the wheel to its CUDA
+        # major version.
+        python -m pip install --group "test-cuda${CUDA_VERSION_MAJOR}" "${wheel}[ctk]" "cuda-toolkit[nvrtc]"
 
         # Run tests with warning detection.
         # SWIG < 4.4 triggers the Py_LIMITED_API "builtin type swig…" warning when
         # Python runs with -Walways; pytest enables that behavior, so we ignore it.
+        # CuPy < 14.3 wrongly warns on Windows that it cannot detect the CUDA path
+        # when NVRTC comes from CUDA 12's Python packages (cupy/cupy#10468). Remove
+        # this ignore once CuPy 14.3 is released, and require it in test-cuda12.
         test_log=$(mktemp)
-        python -m pytest test/*.py -vv -s -W error -W "ignore:builtin type swig" 2>&1 | tee "$test_log"
+        python -m pytest test/*.py -vv -s -W error -W "ignore:builtin type swig" -W "ignore:CUDA path could not be detected" 2>&1 | tee "$test_log"
         matches=$(grep -Ei "warning|exception|redefin(ed|ition)?" "$test_log" || true)
         if [ -n "$matches" ]; then
           echo "Unexpected output found:"
