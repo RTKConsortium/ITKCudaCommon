@@ -16,6 +16,7 @@
  *
  *=========================================================================*/
 #include "itkCudaBinaryImageOperators.h"
+#include "itkCudaBinaryImageOperators.hcu"
 #include "CudaCommonExport.h"
 
 namespace itk

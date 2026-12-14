@@ -97,8 +97,4 @@ CudaThresholdImage(itk::SizeValueType numberOfPixels,
 
 } // namespace itk
 
-// CUDA translation units get the template definitions, allowing them to
-// instantiate any compatible pixel type.
-#include "itkCudaUnaryImageOperators.hcu"
-
 #endif
