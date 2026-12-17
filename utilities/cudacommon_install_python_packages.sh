@@ -2,8 +2,8 @@
 
 # Install CudaCommon's Python packages, by CMake, into DEST_DIR (a folder
 # holding the ITK Python package). Does not build ITK; ITK_DIR is the ITK build
-# tree (with Python wrapping). CMAKE_BUILD_TYPE (Release by default) should
-# match the configuration of ITK.
+# tree (with Python wrapping). cuda-pathfinder is installed with pip.
+# CMAKE_BUILD_TYPE (Release by default) should match the configuration of ITK.
 # Set inputs via environment variables, e.g.:
 #   ITK_DIR=/path/to/itk/build DEST_DIR=/path/to/python_packages \
 #   cudacommon_install_python_packages.sh
@@ -62,6 +62,10 @@ if [ ! -f "$ITK_DIR/ITKConfig.cmake" ]; then
   echo "Error: $ITK_DIR is not an ITK build tree (missing ITKConfig.cmake)." >&2
   exit 1
 fi
+
+# The wrapping loads the CUDA runtime with cuda-pathfinder, a dependency of the
+# pip packages that CMake does not install.
+"$PYTHON" -c "import cuda.pathfinder" 2>/dev/null || "$PYTHON" -m pip install "cuda-pathfinder>=1.3.4,==1.*"
 
 # Configure, build and install CudaCommon. PY_SITE_PACKAGES_PATH merges the wrapping
 # into the itk package in DEST_DIR; RuntimeLibraries matches the itk install.
